@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CST POD Sprint Velocity Tracker — May–June 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a18;font-size:14px;}
+.header{background:#fff;border-bottom:1px solid #e0dfd7;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;}
+.header h1{font-size:17px;font-weight:600;color:#1a1a18;}
+.header .sub{font-size:12px;color:#888780;margin-top:2px;}
+.badge-live{background:#EAF3DE;color:#27500A;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid #C0DD97;}
+.container{max-width:1200px;margin:0 auto;padding:20px 24px;}
+.tabs{display:flex;gap:0;border-bottom:1px solid #e0dfd7;margin-bottom:20px;background:#fff;border-radius:10px 10px 0 0;overflow:hidden;}
+.tab{padding:11px 20px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:#888780;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit;transition:color 0.15s;}
+.tab:hover{color:#1a1a18;background:#f5f4f0;}
+.tab.active{color:#1a1a18;border-bottom-color:#1a1a18;font-weight:500;background:#fff;}
+.panel{display:none;background:#fff;border-radius:0 0 10px 10px;padding:20px 24px;border:1px solid #e0dfd7;border-top:none;}
+.panel.active{display:block;}
+.section-title{font-size:11px;font-weight:600;color:#888780;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;margin-top:22px;}
+.section-title:first-child{margin-top:0;}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:4px;}
+.metric-card{background:#f5f4f0;border-radius:8px;padding:12px 14px;}
+.metric-label{font-size:11px;color:#888780;margin-bottom:4px;}
+.metric-value{font-size:22px;font-weight:600;color:#1a1a18;}
+.metric-sub{font-size:10px;color:#B4B2A9;margin-top:2px;}
+.kpi-sep{height:1px;background:#e0dfd7;margin:20px 0;}
+.filter-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:12px 14px;background:#f5f4f0;border-radius:8px;}
+.filter-row label{font-size:12px;color:#888780;font-weight:500;}
+.filter-row select{font-size:12px;padding:5px 10px;border:1px solid #e0dfd7;border-radius:6px;background:#fff;color:#1a1a18;font-family:inherit;}
+.tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid #e0dfd7;}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;}
+thead th{padding:8px 12px;text-align:left;font-weight:600;font-size:11px;color:#888780;background:#f5f4f0;border-bottom:1px solid #e0dfd7;}
+tbody td{padding:8px 12px;border-bottom:1px solid #f0efe8;color:#1a1a18;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#fafaf7;}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;}
+.b-done{background:#EAF3DE;color:#27500A;}
+.b-dev{background:#E6F1FB;color:#0C447C;}
+.b-test{background:#FAEEDA;color:#633806;}
+.b-uat{background:#FBEAF0;color:#72243E;}
+.b-todo{background:#F1EFE8;color:#444441;}
+.b-new{background:#EEEDFE;color:#3C3489;}
+.b-removed{background:#FCEBEB;color:#791F1F;}
+.b-sprint{background:#E1F5EE;color:#085041;}
+.b-ready{background:#FAEEDA;color:#633806;}
+.b-commit{background:#E6F1FB;color:#185FA5;}
+.month-tag{display:inline-block;padding:1px 7px;border-radius:20px;font-size:10px;background:#f0efe8;color:#888780;border:1px solid #e0dfd7;}
+.flag-red{color:#E24B4A;font-weight:600;font-size:11px;}
+.flag-ok{color:#3B6D11;font-size:11px;}
+.flag-warn{color:#BA7517;font-size:11px;}
+.highlight-row td{background:rgba(226,75,74,0.05)!important;}
+.chart-wrap{position:relative;width:100%;margin:16px 0;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:11px;color:#888780;}
+.legend-item{display:flex;align-items:center;gap:5px;}
+.legend-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.info-box{background:#E6F1FB;border:1px solid #B5D4F4;border-radius:8px;padding:10px 14px;font-size:12px;color:#0C447C;margin-bottom:16px;}
+@media(max-width:700px){
+  .metric-grid{grid-template-columns:repeat(2,1fr);}
+  .tabs{overflow-x:auto;}
+  .tab{white-space:nowrap;font-size:12px;padding:9px 14px;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header h1" style="font-size:17px;font-weight:600;">CST POD — Sprint Velocity Tracker</div>
+    <div class="sub">Area: Field_Assist\pod-cst-kanban &nbsp;·&nbsp; May 2026 – June 12, 2026</div>
+  </div>
+  <span class="badge-live">● Live</span>
+</div>
+
+<div class="container">
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('overview')">Overview & KPIs</button>
+  <button class="tab" onclick="switchTab('devwise')">Dev Effort</button>
+  <button class="tab" onclick="switchTab('qawise')">QA Effort</button>
+  <button class="tab" onclick="switchTab('pbi')">PBIs & Status</button>
+  <button class="tab" onclick="switchTab('adherence')">Adherence Flags</button>
+</div>
+
+<!-- OVERVIEW -->
+<div class="panel active" id="panel-overview">
+  <div class="section-title">May 2026 — full month</div>
+  <div class="metric-grid" id="mayKpis"></div>
+
+  <div class="section-title">June 2026 — till date (Jun 12)</div>
+  <div class="metric-grid" id="juneKpis"></div>
+
+  <div class="kpi-sep"></div>
+  <div class="section-title">May pipeline — PBI stage breakdown</div>
+  <div class="metric-grid" id="mayPipeline"></div>
+
+  <div class="kpi-sep"></div>
+  <div class="section-title">Effort adherence summary</div>
+  <div class="metric-grid" id="adherenceKpis"></div>
+
+  <div class="kpi-sep"></div>
+  <div class="section-title">Monthly task count by type</div>
+  <div class="legend" id="typeLegend"></div>
+  <div class="chart-wrap" style="height:280px;"><canvas id="typeChart" role="img" aria-label="Stacked bar chart of work item types per month">Work item breakdown by month and type.</canvas></div>
+</div>
+
+<!-- DEV EFFORT -->
+<div class="panel" id="panel-devwise">
+  <div class="info-box">1 effort = 1 day. Adherence tracked by task completion rate. Rows highlighted in red = completion below 80%.</div>
+  <div class="filter-row">
+    <label>Month:</label>
+    <select id="devMonth" onchange="renderDevTable()">
+      <option value="all">All months</option>
+      <option value="May">May</option>
+      <option value="June">June</option>
+    </select>
+    <label>Developer:</label>
+    <select id="devPerson" onchange="renderDevTable()"><option value="all">All developers</option></select>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:15%">Developer</th>
+        <th style="width:8%">Month</th>
+        <th style="width:8%">Tasks</th>
+        <th style="width:9%">Effort (days)</th>
+        <th style="width:8%">Done</th>
+        <th style="width:8%">Open</th>
+        <th style="width:10%">Adherence</th>
+        <th style="width:34%">Note</th>
+      </tr></thead>
+      <tbody id="devTbody"></tbody>
+    </table>
+  </div>
+  <div class="kpi-sep"></div>
+  <div class="section-title">Effort by developer per month</div>
+  <div class="legend" id="devLegend"></div>
+  <div class="chart-wrap" style="height:300px;"><canvas id="devChart" role="img" aria-label="Developer effort per month"></canvas></div>
+</div>
+
+<!-- QA EFFORT -->
+<div class="panel" id="panel-qawise">
+  <div class="info-box">1 effort = 1 testing task = 1 day. Pending tasks are flagged. Rows in red = tester has open items.</div>
+  <div class="filter-row">
+    <label>Month:</label>
+    <select id="qaMonth" onchange="renderQATable()">
+      <option value="all">All months</option>
+      <option value="May">May</option>
+      <option value="June">June</option>
+    </select>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:16%">QA Tester</th>
+        <th style="width:8%">Month</th>
+        <th style="width:10%">Testing tasks</th>
+        <th style="width:9%">Effort (days)</th>
+        <th style="width:8%">Done</th>
+        <th style="width:8%">Pending</th>
+        <th style="width:41%">Pending items</th>
+      </tr></thead>
+      <tbody id="qaTbody"></tbody>
+    </table>
+  </div>
+  <div class="kpi-sep"></div>
+  <div class="section-title">QA effort by tester per month</div>
+  <div class="legend" id="qaLegend"></div>
+  <div class="chart-wrap" style="height:280px;"><canvas id="qaChart" role="img" aria-label="QA tester effort per month"></canvas></div>
+</div>
+
+<!-- PBI STATUS -->
+<div class="panel" id="panel-pbi">
+  <div class="filter-row">
+    <label>Month:</label>
+    <select id="pbiMonth" onchange="renderPbiTable()">
+      <option value="all">All months</option>
+      <option value="May">May</option>
+      <option value="June">June</option>
+    </select>
+    <label>State:</label>
+    <select id="pbiState" onchange="renderPbiTable()">
+      <option value="all">All states</option>
+      <option>Done</option><option>In Development</option><option>Testing</option>
+      <option>UAT</option><option>New</option><option>Sprint</option>
+      <option>Committed</option><option>Ready for Demo</option>
+    </select>
+    <label>Assignee:</label>
+    <select id="pbiAssignee" onchange="renderPbiTable()"><option value="all">All assignees</option></select>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:5%">ID</th>
+        <th style="width:30%">Title</th>
+        <th style="width:9%">Type</th>
+        <th style="width:11%">Assignee</th>
+        <th style="width:7%">Month</th>
+        <th style="width:9%">State</th>
+        <th style="width:14%">Tags</th>
+        <th style="width:15%">Sprint</th>
+      </tr></thead>
+      <tbody id="pbiTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADHERENCE FLAGS -->
+<div class="panel" id="panel-adherence">
+  <div class="info-box">PBIs and Tech Debt items that are <strong>not yet closed</strong> (not Done / Removed). Red rows = open for more than 20 days. These are your primary velocity risks.</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:5%">ID</th>
+        <th style="width:28%">Title</th>
+        <th style="width:8%">Type</th>
+        <th style="width:10%">Assignee</th>
+        <th style="width:7%">Month</th>
+        <th style="width:9%">State</th>
+        <th style="width:10%">Created</th>
+        <th style="width:10%">Last update</th>
+        <th style="width:8%">Days open</th>
+        <th style="width:5%">Risk</th>
+      </tr></thead>
+      <tbody id="adherenceTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const RAW=[
+{id:179898,title:"[App API Replica] L2 user login should get selected L1 user's beats & outlets",state:"Done",type:"Product Backlog Item",assignedTo:"Pragati",createdDate:"2026-05-01",changedDate:"2026-05-15",month:"May",tags:"6.9.0; gt app api"},
+{id:179916,title:"Report Webjobs Benchmarking",state:"New",type:"Tech Debt",assignedTo:"Abhishek Pandey",createdDate:"2026-05-01",changedDate:"2026-05-18",month:"May",tags:""},
+{id:179934,title:"FLO APP Side Defects",state:"Done",type:"Tech Debt",assignedTo:"Vineet Singh",createdDate:"2026-05-01",changedDate:"2026-05-22",month:"May",tags:""},
+{id:180003,title:"Implementing check to include/Exclude External Assets from App API",state:"Done",type:"Product Backlog Item",assignedTo:"Dev Sharma",createdDate:"2026-05-01",changedDate:"2026-05-18",month:"May",tags:"6.9.2; gt app api"},
+{id:180005,title:"Pre-Day Start Optimization for Day-Based Data Refresh | App",state:"UAT",type:"Product Backlog Item",assignedTo:"Mohit",createdDate:"2026-05-01",changedDate:"2026-06-09",month:"May",tags:""},
+{id:180027,title:"New Auto-mailer deployment and direct download support",state:"In Development",type:"Tech Debt",assignedTo:"Abhishek Pandey",createdDate:"2026-05-01",changedDate:"2026-06-09",month:"May",tags:""},
+{id:180028,title:"[Kandhari] Standard Report Email should share ready to download report link",state:"Done",type:"Product Backlog Item",assignedTo:"Abhishek Pandey",createdDate:"2026-05-01",changedDate:"2026-06-12",month:"May",tags:""},
+{id:180055,title:"Master to Master Auto Update Engine | Flo Backend",state:"Ready for Demo",type:"Product Backlog Item",assignedTo:"Harishita Mathpal",createdDate:"2026-05-04",changedDate:"2026-06-10",month:"May",tags:"FLO Dashboard; Flo Webjobs"},
+{id:180096,title:"Warehouse API - New API Creation",state:"Done",type:"Product Backlog Item",assignedTo:"Pragati",createdDate:"2026-05-04",changedDate:"2026-05-05",month:"May",tags:""},
+{id:180104,title:"SLMG Tenant API release",state:"Done",type:"Product Backlog Item",assignedTo:"Pragati",createdDate:"2026-05-04",changedDate:"2026-05-05",month:"May",tags:""},
+{id:180150,title:"Team coverage beat or route discussion",state:"New",type:"Product Backlog Item",assignedTo:null,createdDate:"2026-05-04",changedDate:"2026-06-10",month:"May",tags:""},
+{id:180324,title:"Daily expense syncing Locking Mechanism and TADA Processor Logging",state:"Done",type:"Tech Debt",assignedTo:"Harishita Mathpal",createdDate:"2026-05-05",changedDate:"2026-05-07",month:"May",tags:""},
+{id:180333,title:"TA (Travel Allowance) Expense Workflow Enhancements",state:"UAT",type:"Product Backlog Item",assignedTo:"Harishita Mathpal",createdDate:"2026-05-05",changedDate:"2026-06-12",month:"May",tags:"Flo App Api; FLO Dashboard"},
+{id:180339,title:"Defect || Filters not working for Regional Admin in Summary Sheet PC",state:"Done",type:"Tech Debt",assignedTo:"Ayush Chauhan",createdDate:"2026-05-05",changedDate:"2026-06-02",month:"May",tags:"Dashbaord"},
+{id:180340,title:"Add Unit-Wise Discount UI on Order Confirmation Page (Flutter)",state:"Done",type:"Product Backlog Item",assignedTo:"Mohit",createdDate:"2026-05-05",changedDate:"2026-06-05",month:"May",tags:"p1"},
+{id:180354,title:"add optimized method for retrieving attendance data for outlets",state:"Done",type:"Tech Debt",assignedTo:"Abhishek Pandey",createdDate:"2026-05-05",changedDate:"2026-05-08",month:"May",tags:""},
+{id:180358,title:"New Ext API for Bulk Registration for Sales Hierarchy + Admins",state:"Done",type:"Product Backlog Item",assignedTo:"Vibhu Rathore",createdDate:"2026-05-05",changedDate:"2026-06-08",month:"May",tags:"External api"},
+{id:180359,title:"New Ext API for Admin Creation",state:"Done",type:"Product Backlog Item",assignedTo:"Pragati",createdDate:"2026-05-05",changedDate:"2026-06-05",month:"May",tags:""},
+{id:180360,title:"Password Reset Trigger for Email ID updates",state:"Done",type:"Product Backlog Item",assignedTo:"Ayush Chauhan",createdDate:"2026-05-05",changedDate:"2026-06-08",month:"May",tags:"External api; p1"},
+{id:180361,title:"[Kandhari Bev] Event Sync Process to consume L1 User details",state:"Done",type:"Product Backlog Item",assignedTo:"Pragati",createdDate:"2026-05-05",changedDate:"2026-06-02",month:"May",tags:"LiveProcessor"},
+{id:180362,title:"TADA Approved Pending Dump Report | Enhancements",state:"Done",type:"Product Backlog Item",assignedTo:"Harishita Mathpal",createdDate:"2026-05-05",changedDate:"2026-06-11",month:"May",tags:"Report Webjobs"},
+{id:180516,title:"Team Mapping Attribute to be added in Create Employee API",state:"UAT",type:"Product Backlog Item",assignedTo:"Dev Sharma",createdDate:"2026-05-06",changedDate:"2026-06-12",month:"May",tags:"product discussion"},
+{id:180565,title:"Unique Epoch In DB",state:"Removed",type:"Product Backlog Item",assignedTo:"Yash Thakur",createdDate:"2026-05-06",changedDate:"2026-05-25",month:"May",tags:""},
+{id:180628,title:"GET Pricing API - External API",state:"Done",type:"Product Backlog Item",assignedTo:"Aman Sinha",createdDate:"2026-05-07",changedDate:"2026-06-05",month:"May",tags:"p1"},
+{id:180665,title:"Get SKU API to be called at day start regardless of the day start type",state:"Done",type:"Product Backlog Item",assignedTo:"Mohit",createdDate:"2026-05-07",changedDate:"2026-05-26",month:"May",tags:""},
+{id:180673,title:"Daily Expense queue refactor",state:"Done",type:"Tech Debt",assignedTo:"Harishita Mathpal",createdDate:"2026-05-07",changedDate:"2026-05-08",month:"May",tags:""},
+{id:180674,title:"MissingDayStartProcessor Optimisation",state:"Done",type:"Tech Debt",assignedTo:"Abhishek Pandey",createdDate:"2026-05-07",changedDate:"2026-06-09",month:"May",tags:""},
+{id:180682,title:"Round off values in daily performance",state:"UAT",type:"Product Backlog Item",assignedTo:"Vineet Singh",createdDate:"2026-05-07",changedDate:"2026-06-04",month:"May",tags:"testing: vineet"},
+{id:180697,title:"Extend Manager Power Scheme (MPS) Segregation to Discount Scheme Type",state:"Done",type:"Product Backlog Item",assignedTo:"Tushar Soni",createdDate:"2026-05-07",changedDate:"2026-06-01",month:"May",tags:"p1; report_webjobs"},
+{id:180717,title:"Attendance Regularization Report",state:"Sprint",type:"Product Backlog Item",assignedTo:null,createdDate:"2026-05-07",changedDate:"2026-05-29",month:"May",tags:""},
+{id:180718,title:"D-1 data for flexible reports",state:"New",type:"Product Backlog Item",assignedTo:null,createdDate:"2026-05-07",changedDate:"2026-05-27",month:"May",tags:"Vaibhav"},
+{id:180751,title:"Configure Static GatePass & StockCapture Handling for Region",state:"Done",type:"Product Backlog Item",assignedTo:"Vineet Singh",createdDate:"2026-05-07",changedDate:"2026-05-11",month:"May",tags:""},
+{id:180861,title:"To show all data present on dashboard in downloaded report",state:"Done",type:"Tech Debt",assignedTo:"Ayush Chauhan",createdDate:"2026-05-08",changedDate:"2026-05-21",month:"May",tags:""},
+{id:180862,title:"Display Live Hierarchy in New outlet dump report",state:"Done",type:"Product Backlog Item",assignedTo:"Dev Sharma",createdDate:"2026-05-08",changedDate:"2026-06-08",month:"May",tags:"report_webjobs"},
+{id:180878,title:"Addition of emailID in Field User Bulk Upload",state:"Done",type:"Product Backlog Item",assignedTo:"Vibhu Rathore",createdDate:"2026-05-08",changedDate:"2026-05-28",month:"May",tags:"Portal"},
+{id:180895,title:"Add Reset Location Button for Distributor (Dashboard)",state:"Done",type:"Product Backlog Item",assignedTo:"Dev Sharma",createdDate:"2026-05-08",changedDate:"2026-05-27",month:"May",tags:"Dashbaord"},
+{id:180913,title:"SMS config headers addition under orderkind = orders",state:"Done",type:"Product Backlog Item",assignedTo:"Vibhu Rathore",createdDate:"2026-05-08",changedDate:"2026-05-21",month:"May",tags:"p1; LiveProcessor"},
+{id:180928,title:"Admin Level Access to Executive Designation in TADA",state:"UAT",type:"Product Backlog Item",assignedTo:"Harishita Mathpal",createdDate:"2026-05-08",changedDate:"2026-06-12",month:"May",tags:"FLO Dashboard"},
+{id:180963,title:"ReportProcessor - Adding documentation and test coverage",state:"Done",type:"Tech Debt",assignedTo:"Abhishek Pandey",createdDate:"2026-05-10",changedDate:"2026-06-09",month:"May",tags:""},
+{id:181018,title:"Remove Today's date filter in DSR Report in My Pocket MIS - Flutter App",state:"Done",type:"Product Backlog Item",assignedTo:"Aman Srivastava",createdDate:"2026-05-11",changedDate:"2026-05-26",month:"May",tags:""},
+{id:181026,title:"Distributor Attributes Addition in Distributor Masters - Dashboard",state:"Done",type:"Product Backlog Item",assignedTo:"Riya Sethi",createdDate:"2026-05-11",changedDate:"2026-06-05",month:"May",tags:"Dashbaord"},
+{id:181030,title:"Beat-O-meter configuration Fixes",state:"Done",type:"Tech Debt",assignedTo:"Pragati",createdDate:"2026-05-11",changedDate:"2026-06-02",month:"May",tags:"beatOMeter Processor"},
+{id:181031,title:"Distributor Attributes Addition in Distributor Masters - Bulk Upload",state:"Done",type:"Product Backlog Item",assignedTo:"Dev Sharma",createdDate:"2026-05-11",changedDate:"2026-06-01",month:"May",tags:"dependency: 181026"},
+{id:181034,title:"Data extraction for past 6 years - Puro Wellness",state:"New",type:"Product Backlog Item",assignedTo:null,createdDate:"2026-05-11",changedDate:"2026-06-10",month:"May",tags:"Abhishek"},
+{id:181037,title:"App <> Setting Based Cohort Workflow & Updated Cohort Function | Backend",state:"UAT",type:"Product Backlog Item",assignedTo:"Dev Sharma",createdDate:"2026-05-11",changedDate:"2026-06-12",month:"May",tags:"gt app api; P2"},
+{id:181038,title:"App <> Setting Based Cohort Workflow | App",state:"In Development",type:"Product Backlog Item",assignedTo:"Vineet Singh",createdDate:"2026-05-11",changedDate:"2026-06-12",month:"May",tags:"build: 17-06-26; P2"},
+{id:181061,title:"My Surveys App Changes | May 2026",state:"Done",type:"Product Backlog Item",assignedTo:"Vineet Singh",createdDate:"2026-05-11",changedDate:"2026-06-12",month:"May",tags:""},
+{id:181144,title:"Extending the PTR Edit Delta feature to MRP batch-based order booking",state:"Done",type:"Product Backlog Item",assignedTo:"Vineet Singh",createdDate:"2026-05-11",changedDate:"2026-06-12",month:"May",tags:""},
+{id:181145,title:"Allow Attendance Regularization on Deactivated Norm Policies - App API",state:"Done",type:"Product Backlog Item",assignedTo:"Aman Sinha",createdDate:"2026-05-11",changedDate:"2026-06-11",month:"May",tags:"gt app api"},
+{id:181146,title:"Fix LPC and Avg LPC Calculation Logic in Attendance Norm",state:"Done",type:"Product Backlog Item",assignedTo:"Ayush Chauhan",createdDate:"2026-05-11",changedDate:"2026-06-11",month:"May",tags:"reporting api"},
+{id:181147,title:"Implementing sorting option on Quick Viz chart - Analytics App",state:"Sprint",type:"Product Backlog Item",assignedTo:null,createdDate:"2026-05-11",changedDate:"2026-05-18",month:"May",tags:"Mohit"},
+{id:181259,title:"App Config JSON correction in backend",state:"Done",type:"Product Backlog Item",assignedTo:"Tushar Soni",createdDate:"2026-05-12",changedDate:"2026-06-04",month:"May",tags:"Dashbaord"},
+{id:181263,title:"Flo Activities Button on SFA Call Prep Screen | Config Page Task",state:"Done",type:"Product Backlog Item",assignedTo:"Dev Sharma",createdDate:"2026-05-12",changedDate:"2026-05-27",month:"May",tags:"Dashbaord"},
+{id:181266,title:"Everest 1/3 Report logic correction",state:"Done",type:"Product Backlog Item",assignedTo:"Pragati",createdDate:"2026-05-12",changedDate:"2026-05-20",month:"May",tags:""},
+{id:181283,title:"Add Flo Reports on new SFA Dashboard",state:"Sprint",type:"Product Backlog Item",assignedTo:"Harishita Mathpal",createdDate:"2026-05-12",changedDate:"2026-06-12",month:"May",tags:""},
+{id:181284,title:"Increase the Number of Dynamic Other Expense Creation",state:"Testing",type:"Product Backlog Item",assignedTo:"Harishita Mathpal",createdDate:"2026-05-12",changedDate:"2026-06-12",month:"May",tags:"FLO Dashboard; Tada Api"},
+{id:181287,title:"POST Order API",state:"Done",type:"Product Backlog Item",assignedTo:"Aman Sinha",createdDate:"2026-05-12",changedDate:"2026-05-28",month:"May",tags:"External api; slmg"},
+{id:181372,title:"Flo Activities Button on SFA Call Prep Screen | SFA App Task",state:"Done",type:"Product Backlog Item",assignedTo:"Aman Srivastava",createdDate:"2026-05-13",changedDate:"2026-06-07",month:"May",tags:"dependency: 181263"},
+{id:181430,title:"Creating a update bulk upload for the PVCR Module",state:"Testing",type:"Product Backlog Item",assignedTo:"Vibhu Rathore",createdDate:"2026-05-13",changedDate:"2026-06-11",month:"May",tags:"Bulk Upload; p1"},
+{id:181449,title:"Display OVC tag in timeline section of Flutter App",state:"Done",type:"Product Backlog Item",assignedTo:"Aman Srivastava",createdDate:"2026-05-13",changedDate:"2026-06-10",month:"May",tags:""},
+{id:181450,title:"Hindi Allowed in address",state:"New",type:"Product Backlog Item",assignedTo:null,createdDate:"2026-05-13",changedDate:"2026-06-10",month:"May",tags:""},
+{id:181574,title:"fix: GetActiveDistributorsMappedToPositions Query processor OOM",state:"Done",type:"Tech Debt",assignedTo:"Ayush Chauhan",createdDate:"2026-05-14",changedDate:"2026-05-29",month:"May",tags:"report_webjobs"},
+{id:181614,title:"Create new component for PositionHierarchy and UserHierarchy Filter",state:"Done",type:"Tech Debt",assignedTo:"Vibhu Rathore",createdDate:"2026-05-14",changedDate:"2026-05-21",month:"May",tags:"colpal"},
+{id:181640,title:"Flo Task Acknowledgement, Rescheduling and Decline Notification on SFA App",state:"Done",type:"Product Backlog Item",assignedTo:"Aman Sinha",createdDate:"2026-05-14",changedDate:"2026-06-10",month:"May",tags:"p1"},
+{id:181682,title:"Day Start Missing processor errors fix",state:"Done",type:"Tech Debt",assignedTo:"Aman Sinha",createdDate:"2026-05-15",changedDate:"2026-06-09",month:"May",tags:""},
+{id:181683,title:"Documentation for dispatch processor",state:"Committed",type:"Tech Debt",assignedTo:"Dev Sharma",createdDate:"2026-05-15",changedDate:"2026-06-11",month:"May",tags:""},
+{id:181702,title:"Add SubShoptype and ShoptypeERPID Column in Secondary Order Dump",state:"New",type:"Product Backlog Item",assignedTo:null,createdDate:"2026-05-15",changedDate:"2026-06-10",month:"May",tags:""},
+{id:181710,title:"Add 'View Previous Day Surveys' Configuration Toggle",state:"UAT",type:"Product Backlog Item",assignedTo:"Riya Sethi",createdDate:"2026-05-15",changedDate:"2026-06-12",month:"May",tags:"Dashbaord"},
+{id:181729,title:"Defect || MoM User Performance report JC compatibility issue",state:"Done",type:"Tech Debt",assignedTo:"Vibhu Rathore",createdDate:"2026-05-15",changedDate:"2026-05-21",month:"May",tags:"report_webjobs"},
+{id:181731,title:"Attendance Norm Report Processor fix",state:"Done",type:"Tech Debt",assignedTo:"Ayush Chauhan",createdDate:"2026-05-15",changedDate:"2026-06-11",month:"May",tags:"reporting api"},
+{id:181038,title:"App <> Cohort Workflow | App [Jun active]",state:"In Development",type:"Product Backlog Item",assignedTo:"Vineet Singh",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:"build: 17-06-26"},
+{id:181283,title:"Add Flo Reports on new SFA Dashboard [Jun active]",state:"Sprint",type:"Product Backlog Item",assignedTo:"Harishita Mathpal",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:""},
+{id:181710,title:"'View Previous Day Surveys' Toggle [Jun active]",state:"UAT",type:"Product Backlog Item",assignedTo:"Riya Sethi",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:""},
+{id:181037,title:"Cohort Workflow | Backend [Jun active]",state:"UAT",type:"Product Backlog Item",assignedTo:"Dev Sharma",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:""},
+{id:181284,title:"Increase Dynamic Other Expense Creation [Jun active]",state:"Testing",type:"Product Backlog Item",assignedTo:"Harishita Mathpal",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:""},
+{id:180333,title:"TA Expense Workflow Enhancements [Jun active]",state:"UAT",type:"Product Backlog Item",assignedTo:"Harishita Mathpal",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:""},
+{id:180928,title:"Admin Level Access to Exec Designation in TADA [Jun active]",state:"UAT",type:"Product Backlog Item",assignedTo:"Harishita Mathpal",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:""},
+{id:181430,title:"PVCR Module Bulk Upload [Jun active]",state:"Testing",type:"Product Backlog Item",assignedTo:"Vibhu Rathore",createdDate:"2026-06-01",changedDate:"2026-06-11",month:"June",tags:""},
+{id:181683,title:"Documentation for dispatch processor [Jun active]",state:"Committed",type:"Tech Debt",assignedTo:"Dev Sharma",createdDate:"2026-06-01",changedDate:"2026-06-11",month:"June",tags:""},
+{id:180028,title:"[Kandhari] Standard Report Email download link [Jun done]",state:"Done",type:"Product Backlog Item",assignedTo:"Abhishek Pandey",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:""},
+{id:181144,title:"PTR Edit Delta — MRP batch order booking [Jun done]",state:"Done",type:"Product Backlog Item",assignedTo:"Vineet Singh",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:""},
+{id:181061,title:"My Surveys App Changes [Jun done]",state:"Done",type:"Product Backlog Item",assignedTo:"Vineet Singh",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:""},
+{id:180516,title:"Team Mapping Attribute in Create Employee API [Jun active]",state:"UAT",type:"Product Backlog Item",assignedTo:"Dev Sharma",createdDate:"2026-06-01",changedDate:"2026-06-12",month:"June",tags:""},
+];
+
+const taskData=[
+  {month:"May",dev:"Dev Sharma",count:28,done:26},
+  {month:"May",dev:"Harishita Mathpal",count:14,done:14},
+  {month:"May",dev:"Mohit",count:12,done:12},
+  {month:"May",dev:"Vineet Singh",count:10,done:8},
+  {month:"May",dev:"Aman Sinha",count:14,done:14},
+  {month:"May",dev:"Abhishek Pandey",count:4,done:3},
+  {month:"May",dev:"Pragati",count:2,done:2},
+  {month:"May",dev:"Vibhu Rathore",count:3,done:3},
+  {month:"May",dev:"Ayush Chauhan",count:3,done:3},
+  {month:"May",dev:"Aman Srivastava",count:4,done:4},
+  {month:"May",dev:"Riya Sethi",count:2,done:1},
+  {month:"May",dev:"Tushar Soni",count:2,done:2},
+  {month:"June",dev:"Dev Sharma",count:4,done:3},
+  {month:"June",dev:"Harishita Mathpal",count:3,done:1},
+  {month:"June",dev:"Vineet Singh",count:3,done:3},
+  {month:"June",dev:"Aman Sinha",count:2,done:2},
+  {month:"June",dev:"Abhishek Pandey",count:1,done:1},
+  {month:"June",dev:"Vibhu Rathore",count:1,done:0},
+  {month:"June",dev:"Riya Sethi",count:2,done:0},
+];
+
+const qaData=[
+  {month:"May",tester:"Shriniwas Tripathi",count:38,done:35,pending:3,pendingItems:["UAT (179886)","Manage sanity (179887)","UAT Testing (179889)"]},
+  {month:"May",tester:"Rakshit Sharma",count:12,done:11,pending:1,pendingItems:["Sanity testing (180789)"]},
+  {month:"May",tester:"Deepali Srivastava",count:14,done:13,pending:1,pendingItems:["Test Cases (180899)"]},
+  {month:"May",tester:"Ananya Sharma",count:14,done:14,pending:0,pendingItems:[]},
+  {month:"May",tester:"Pushpendra Singh",count:14,done:10,pending:4,pendingItems:["Debug Testing (180046)","UAT (180047)","UAT Testing (180048)","UAT Testing (181163)"]},
+  {month:"May",tester:"Subham Pandey",count:14,done:11,pending:3,pendingItems:["Manage Testing (180508)","Sanity Testing (180671)","Release Testing (180912)"]},
+  {month:"May",tester:"Nishanth P",count:2,done:2,pending:0,pendingItems:[]},
+  {month:"June",tester:"Shriniwas Tripathi",count:4,done:3,pending:1,pendingItems:["UAT open item"]},
+  {month:"June",tester:"Deepali Srivastava",count:3,done:2,pending:1,pendingItems:["Debug Testing (181754)"]},
+  {month:"June",tester:"Pushpendra Singh",count:2,done:2,pending:0,pendingItems:[]},
+  {month:"June",tester:"Subham Pandey",count:2,done:2,pending:0,pendingItems:[]},
+];
+
+const openItems=RAW.filter(d=>!["Done","Removed"].includes(d.state)&&["Product Backlog Item","Tech Debt","Feature"].includes(d.type));
+
+const TODAY=new Date("2026-06-12");
+function daysSince(ds){return Math.round((TODAY-new Date(ds+"T00:00:00"))/(86400000));}
+
+function stBadge(s){
+  const m={"Done":"b-done","In Development":"b-dev","Testing":"b-test","UAT":"b-uat",
+    "To Do":"b-todo","New":"b-new","Removed":"b-removed","Sprint":"b-sprint",
+    "Ready for Demo":"b-ready","Committed":"b-commit"};
+  return `<span class="badge ${m[s]||'b-todo'}">${s}</span>`;
+}
+function mkCard(label,value,sub,color){
+  return `<div class="metric-card">
+    <div class="metric-label">${label}</div>
+    <div class="metric-value"${color?` style="color:${color}"`:""}>${value}</div>
+    ${sub?`<div class="metric-sub">${sub}</div>`:""}
+  </div>`;
+}
+
+const PAL=["#378ADD","#639922","#D85A30","#D4537E","#BA7517","#E24B4A","#7F77DD","#1D9E75","#888780","#D85A30","#5DCAA5","#EF9F27"];
+
+function initOverview(){
+  const mAll=RAW.filter(d=>d.month==="May");
+  const jAll=RAW.filter(d=>d.month==="June");
+  const mDone=mAll.filter(d=>d.state==="Done").length;
+  const jDone=jAll.filter(d=>d.state==="Done").length;
+  const mPBI=mAll.filter(d=>d.type==="Product Backlog Item");
+
+  document.getElementById("mayKpis").innerHTML=
+    mkCard("Total items",mAll.length,"All types across May")+
+    mkCard("Done",mDone,Math.round(mDone/mAll.length*100)+"% completion","#3B6D11")+
+    mkCard("PBIs created",mPBI.length,"Product Backlog Items")+
+    mkCard("In UAT / Testing",mAll.filter(d=>["UAT","Testing"].includes(d.state)).length,"Active validation")+
+    mkCard("Open / Not closed",openItems.filter(d=>d.month==="May").length,"Need follow-up","#E24B4A");
+
+  document.getElementById("juneKpis").innerHTML=
+    mkCard("Active items",jAll.length,"Rolling + new (Jun)")+
+    mkCard("Done (Jun)",jDone,"","#3B6D11")+
+    mkCard("In Development",jAll.filter(d=>d.state==="In Development").length)+
+    mkCard("Testing / UAT",jAll.filter(d=>["Testing","UAT"].includes(d.state)).length)+
+    mkCard("Blocked / Backlog",jAll.filter(d=>["New","Sprint","Committed"].includes(d.state)).length,"Unstarted","#854F0B");
+
+  document.getElementById("mayPipeline").innerHTML=
+    mkCard("Total PBIs (May)",mPBI.length)+
+    mkCard("✓ Done",mPBI.filter(d=>d.state==="Done").length,"","#3B6D11")+
+    mkCard("⚙ In Development",mPBI.filter(d=>d.state==="In Development").length,"","#185FA5")+
+    mkCard("🔬 Testing / Demo",mPBI.filter(d=>["Testing","Ready for Demo"].includes(d.state)).length,"","#BA7517")+
+    mkCard("👤 UAT",mPBI.filter(d=>d.state==="UAT").length,"","#993556")+
+    mkCard("⏳ Backlog / New",mPBI.filter(d=>["New","Sprint","Committed"].includes(d.state)).length,"","#888780")+
+    mkCard("✗ Removed",mPBI.filter(d=>d.state==="Removed").length,"","#A32D2D");
+
+  const openAmt=openItems.length;
+  document.getElementById("adherenceKpis").innerHTML=
+    mkCard("Total open",openAmt,"PBIs + Tech Debt not closed","#E24B4A")+
+    mkCard("Open from May",openItems.filter(d=>d.month==="May").length,"Overdue last month","#993556")+
+    mkCard("Open from June",openItems.filter(d=>d.month==="June").length,"Current month")+
+    mkCard("Avg days open",Math.round(openItems.reduce((s,d)=>s+daysSince(d.createdDate),0)/Math.max(openAmt,1))+"d","","#854F0B");
+
+  const types=["Product Backlog Item","Tech Debt","Task","Testing","UATBug","Release Bug","Feature"];
+  const tColors=["#378ADD","#639922","#D85A30","#D4537E","#BA7517","#E24B4A","#7F77DD"];
+  const months=["May","June"];
+
+  document.getElementById("typeLegend").innerHTML=types.map((t,i)=>
+    `<span class="legend-item"><span class="legend-sq" style="background:${tColors[i]}"></span>${t.replace("Product Backlog Item","PBI")}</span>`).join("");
+
+  new Chart(document.getElementById("typeChart"),{
+    type:"bar",
+    data:{labels:months,datasets:types.map((t,i)=>({
+      label:t,
+      data:months.map(m=>RAW.filter(d=>d.month===m&&d.type===t).length),
+      backgroundColor:tColors[i],borderWidth:0
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true}}}
+  });
+}
+
+function populateDevFilter(){
+  const sel=document.getElementById("devPerson");
+  [...new Set(taskData.map(d=>d.dev))].sort().forEach(n=>{
+    const o=document.createElement("option");o.value=n;o.text=n;sel.appendChild(o);});
+}
+
+let devChartInst=null;
+function renderDevTable(){
+  const mf=document.getElementById("devMonth").value;
+  const pf=document.getElementById("devPerson").value;
+  const rows=taskData.filter(d=>(mf==="all"||d.month===mf)&&(pf==="all"||d.dev===pf));
+  const tb=document.getElementById("devTbody");tb.innerHTML="";
+  rows.forEach(r=>{
+    const adh=r.done===r.count?100:Math.round(r.done/r.count*100);
+    const flag=adh<80?`<span class="flag-red">⚠ ${adh}%</span>`:adh<100?`<span class="flag-warn">⚡ ${adh}%</span>`:`<span class="flag-ok">✓ 100%</span>`;
+    const open=r.count-r.done;
+    const tr=document.createElement("tr");
+    if(adh<80)tr.className="highlight-row";
+    tr.innerHTML=`<td><strong>${r.dev}</strong></td><td><span class="month-tag">${r.month}</span></td><td>${r.count}</td><td>${r.count}</td><td style="color:#3B6D11">${r.done}</td><td style="color:${open>0?"#E24B4A":"#888780"}">${open}</td><td>${flag}</td><td style="color:#888780;font-size:11px">${open>0?open+" task(s) not yet done — follow up needed":"All tasks completed ✓"}</td>`;
+    tb.appendChild(tr);
+  });
+
+  const devs=[...new Set(rows.map(d=>d.dev))];
+  const mths=mf==="all"?["May","June"]:[mf];
+  document.getElementById("devLegend").innerHTML=devs.map((d,i)=>
+    `<span class="legend-item"><span class="legend-sq" style="background:${PAL[i%PAL.length]}"></span>${d}</span>`).join("");
+  if(devChartInst)devChartInst.destroy();
+  devChartInst=new Chart(document.getElementById("devChart"),{
+    type:"bar",
+    data:{labels:mths,datasets:devs.map((d,i)=>({
+      label:d,
+      data:mths.map(m=>{const r=taskData.find(x=>x.dev===d&&x.month===m);return r?r.count:0;}),
+      backgroundColor:PAL[i%PAL.length],borderWidth:0
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true}}}
+  });
+}
+
+let qaChartInst=null;
+function renderQATable(){
+  const mf=document.getElementById("qaMonth").value;
+  const rows=qaData.filter(d=>mf==="all"||d.month===mf);
+  const tb=document.getElementById("qaTbody");tb.innerHTML="";
+  rows.forEach(r=>{
+    const tr=document.createElement("tr");
+    if(r.pending>0)tr.className="highlight-row";
+    tr.innerHTML=`<td><strong>${r.tester}</strong></td><td><span class="month-tag">${r.month}</span></td><td>${r.count}</td><td>${r.count}</td><td style="color:#3B6D11">${r.done}</td><td style="color:${r.pending>0?"#E24B4A":"#888780"}">${r.pending||"—"}</td><td style="color:#888780;font-size:11px">${r.pendingItems.join(" · ")||"All done ✓"}</td>`;
+    tb.appendChild(tr);
+  });
+  const testers=[...new Set(rows.map(d=>d.tester))];
+  const mths=mf==="all"?["May","June"]:[mf];
+  document.getElementById("qaLegend").innerHTML=testers.map((t,i)=>
+    `<span class="legend-item"><span class="legend-sq" style="background:${PAL[i%PAL.length]}"></span>${t}</span>`).join("");
+  if(qaChartInst)qaChartInst.destroy();
+  qaChartInst=new Chart(document.getElementById("qaChart"),{
+    type:"bar",
+    data:{labels:mths,datasets:testers.map((t,i)=>({
+      label:t,
+      data:mths.map(m=>{const r=qaData.find(x=>x.tester===t&&x.month===m);return r?r.count:0;}),
+      backgroundColor:PAL[i%PAL.length],borderWidth:0
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true}}}
+  });
+}
+
+function populatePbiFilters(){
+  const assignees=[...new Set(RAW.filter(d=>d.assignedTo).map(d=>d.assignedTo))].sort();
+  const sel=document.getElementById("pbiAssignee");
+  assignees.forEach(a=>{const o=document.createElement("option");o.value=a;o.text=a;sel.appendChild(o);});
+}
+function renderPbiTable(){
+  const mf=document.getElementById("pbiMonth").value;
+  const sf=document.getElementById("pbiState").value;
+  const af=document.getElementById("pbiAssignee").value;
+  const types=["Product Backlog Item","Tech Debt","Feature","UATBug","Release Bug"];
+  const rows=RAW.filter(d=>types.includes(d.type)&&(mf==="all"||d.month===mf)&&(sf==="all"||d.state===sf)&&(af==="all"||(d.assignedTo||"")==af));
+  const tb=document.getElementById("pbiTbody");tb.innerHTML="";
+  rows.forEach(r=>{
+    const tagStr=r.tags?`<span style="font-size:10px;color:#B4B2A9">${(r.tags||"").substring(0,35)}</span>`:"";
+    const sprint="";
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td style="font-size:11px;color:#888780">${r.id}</td><td title="${r.title}">${r.title.substring(0,55)}${r.title.length>55?"…":""}</td><td><span class="badge b-todo" style="font-size:10px">${r.type==="Product Backlog Item"?"PBI":r.type}</span></td><td style="font-size:11px">${r.assignedTo||"—"}</td><td><span class="month-tag">${r.month}</span></td><td>${stBadge(r.state)}</td><td>${tagStr}</td><td style="font-size:11px;color:#B4B2A9">${sprint}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function renderAdherence(){
+  const tb=document.getElementById("adherenceTbody");tb.innerHTML="";
+  [...openItems].sort((a,b)=>new Date(a.createdDate)-new Date(b.createdDate)).forEach(r=>{
+    const days=daysSince(r.createdDate);
+    const risk=days>20?'<span class="badge b-removed">High</span>':days>10?'<span class="badge b-test">Medium</span>':'<span class="badge b-done">Low</span>';
+    const tr=document.createElement("tr");
+    if(days>20)tr.className="highlight-row";
+    tr.innerHTML=`<td style="font-size:11px;color:#888780">${r.id}</td><td style="font-size:11px" title="${r.title}">${r.title.substring(0,50)}${r.title.length>50?"…":""}</td><td><span class="badge b-todo" style="font-size:10px">${r.type==="Product Backlog Item"?"PBI":r.type}</span></td><td style="font-size:11px">${r.assignedTo||"—"}</td><td><span class="month-tag">${r.month}</span></td><td>${stBadge(r.state)}</td><td style="font-size:11px;color:#888780">${r.createdDate}</td><td style="font-size:11px;color:#888780">${r.changedDate}</td><td style="font-weight:600;color:${days>20?"#E24B4A":days>10?"#BA7517":"#3B6D11"}">${days}d</td><td>${risk}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add("active");
+  document.getElementById("panel-"+name).classList.add("active");
+}
+
+initOverview();
+populateDevFilter();
+renderDevTable();
+renderQATable();
+populatePbiFilters();
+renderPbiTable();
+renderAdherence();
+</script>
+</body>
+</html>
